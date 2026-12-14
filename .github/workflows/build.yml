@@ -1,0 +1,50 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Test
+        run: dotnet test tests/NDTKey.Tests -c Release
+
+      - name: Publish (tự chạy, không cần cài .NET)
+        run: dotnet publish src/NDTKey -c Release -o publish/standalone
+
+      - name: Publish (nhỏ gọn, cần .NET 8 Desktop Runtime)
+        run: dotnet publish src/NDTKey -c Release -o publish/small -p:SelfContained=false -p:EnableCompressionInSingleFile=false
+
+      - name: Gom file
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item publish/standalone/NDTKey.exe dist/NDTKey.exe
+          Copy-Item publish/small/NDTKey.exe dist/NDTKey-net8.exe
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NDTKey
+          path: dist/*.exe
+
+      - name: Tạo Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create "${{ github.ref_name }}" dist/NDTKey.exe dist/NDTKey-net8.exe --title "NDTKey ${{ github.ref_name }}" --generate-notes
