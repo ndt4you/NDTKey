@@ -73,4 +73,4 @@ dotnet test tests/NDTKey.Tests
 dotnet publish src/NDTKey -c Release -o publish
 ```
 
-GitHub Actions tự build mỗi lần đẩy lên `main` (file nằm trong mục Artifacts) và tạo Release khi đẩy tag `v*`.
+GitHub Actions tự build mỗi lần đẩy lên `main` và đưa file .exe vào Release mang số phiên bản trong `src/NDTKey/NDTKey.csproj` (ví dụ `v1.0.0`). Muốn ra bản mới thì tăng `<Version>`.
