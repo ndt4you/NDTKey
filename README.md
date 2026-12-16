@@ -40,7 +40,7 @@ Vào mục **Releases** của repo và tải một trong hai file:
 ## Sử dụng
 
 - Icon **V** (đỏ): đang gõ tiếng Việt. Icon **E** (xám): gõ tiếng Anh.
-- Nhấn **Ctrl+Shift** hoặc nhấp chuột trái vào icon để bật/tắt.
+- Nhấn **Ctrl+Shift+Space** hoặc nhấp chuột trái vào icon để bật/tắt.
 - Chuột phải vào icon:
   - **Gõ tiếng Việt**: bật/tắt
   - **Khởi động cùng Windows (quyền admin)**: tạo/xóa tác vụ `NDTKey` trong Task Scheduler (trigger *At logon*, *Run with highest privileges*)

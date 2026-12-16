@@ -17,7 +17,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         _toggleItem = new ToolStripMenuItem("Gõ tiếng Việt", null, (_, _) => Toggle())
         {
-            ShortcutKeyDisplayString = "Ctrl+Shift",
+            ShortcutKeyDisplayString = "Ctrl+Shift+Space",
         };
         _startupItem = new ToolStripMenuItem("Khởi động cùng Windows (quyền admin)", null, (_, _) => ToggleStartup());
 
@@ -71,10 +71,11 @@ internal sealed class TrayApp : ApplicationContext
 
     private static void ShowAbout() =>
         MessageBox.Show(
-            "NDTKey 1.0\nBộ gõ tiếng Việt kiểu VNI, bảng mã Unicode.\n\n" +
+            "NDTKey " + Application.ProductVersion.Split('+')[0] + "\nBộ gõ tiếng Việt kiểu VNI, bảng mã Unicode.\n\n" +
             "1 sắc   2 huyền   3 hỏi   4 ngã   5 nặng\n" +
             "6 mũ (â ê ô)   7 móc (ơ ư)   8 trăng (ă)   9 đ   0 xóa dấu\n\n" +
-            "Ctrl+Shift hoặc nhấp chuột trái vào icon để bật/tắt.",
+            "Ctrl+Shift+Space hoặc nhấp chuột trái vào icon để bật/tắt.\n\n" +
+            "Developed by @ndt4you",
             "NDTKey", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
     private static Icon MakeIcon(string text, Color background)

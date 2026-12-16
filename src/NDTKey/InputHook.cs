@@ -17,12 +17,9 @@ internal sealed class InputHook : IDisposable
     private IntPtr _mouseHook;
     private IntPtr _lastWindow;
 
-    // Theo dõi phím tắt Ctrl+Shift (nhấn rồi nhả, không kèm phím nào khác)
-    private bool _ctrlShiftCandidate;
-
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Phát ra khi người dùng nhấn Ctrl+Shift để bật/tắt.</summary>
+    /// <summary>Phát ra khi người dùng nhấn Ctrl+Shift+Space để bật/tắt.</summary>
     public event Action? ToggleRequested;
 
     public InputHook()
@@ -69,36 +66,20 @@ internal sealed class InputHook : IDisposable
     private bool HandleKey(int msg, int vk)
     {
         bool down = msg is WM_KEYDOWN or WM_SYSKEYDOWN;
-        bool up = msg is WM_KEYUP or WM_SYSKEYUP;
-
-        // ----- Phím tắt Ctrl+Shift -----
-        bool isCtrl = vk is VK_CONTROL or VK_LCONTROL or VK_RCONTROL;
-        bool isShift = vk is VK_SHIFT or VK_LSHIFT or VK_RSHIFT;
-        if (down)
-        {
-            if (isCtrl || isShift)
-            {
-                bool ctrl = isCtrl || IsDown(VK_CONTROL);
-                bool shift = isShift || IsDown(VK_SHIFT);
-                if (ctrl && shift && !IsDown(VK_MENU) && !IsDown(VK_LWIN) && !IsDown(VK_RWIN))
-                    _ctrlShiftCandidate = true;
-                return false;
-            }
-            _ctrlShiftCandidate = false;
-        }
-        else if (up)
-        {
-            if ((isCtrl || isShift) && _ctrlShiftCandidate)
-            {
-                _ctrlShiftCandidate = false;
-                _engine.Reset();
-                ToggleRequested?.Invoke();
-            }
-            return false;
-        }
-
         if (!down) return false;
-        if (vk is VK_MENU or VK_LMENU or VK_RMENU or VK_CAPITAL or VK_LWIN or VK_RWIN) return false;
+
+        // ----- Phím tắt Ctrl+Shift+Space: bật/tắt tiếng Việt -----
+        if (vk == VK_SPACE && IsDown(VK_CONTROL) && IsDown(VK_SHIFT)
+            && !IsDown(VK_MENU) && !IsDown(VK_LWIN) && !IsDown(VK_RWIN))
+        {
+            _engine.Reset();
+            ToggleRequested?.Invoke();
+            return true; // không gửi dấu cách vào ứng dụng
+        }
+
+        // Phím bổ trợ đứng một mình không kết thúc từ (ví dụ giữ Shift để gõ chữ hoa)
+        if (vk is VK_SHIFT or VK_LSHIFT or VK_RSHIFT or VK_CONTROL or VK_LCONTROL or VK_RCONTROL
+            or VK_MENU or VK_LMENU or VK_RMENU or VK_CAPITAL or VK_LWIN or VK_RWIN) return false;
 
         // Đổi cửa sổ -> bắt đầu từ mới
         IntPtr fg = GetForegroundWindow();
