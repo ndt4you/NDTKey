@@ -1,0 +1,43 @@
+name: UI preview
+on:
+  push:
+    branches: [ui-preview]
+jobs:
+  shot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet build src/VNIKey -c Release -o out
+      - shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $asm = [Reflection.Assembly]::LoadFrom("$PWD/out/VNIKey.dll")
+          [Reflection.Assembly]::LoadFrom("$PWD/out/VNIKey.Core.dll") | Out-Null
+          New-Item -ItemType Directory shots | Out-Null
+          $bf = [Reflection.BindingFlags]'NonPublic,Public,Instance'
+          $tray = [Activator]::CreateInstance($asm.GetType('VNIKey.TrayApp'), $true)
+          $menu = $asm.GetType('VNIKey.TrayApp').GetField('_menu', $bf).GetValue($tray)
+          foreach ($mode in 1, 0) {
+            Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Name AppsUseLightTheme -Value $mode -Type DWord -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize)) { New-Item HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Force | Out-Null; Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Name AppsUseLightTheme -Value $mode -Type DWord }
+            $name = if ($mode -eq 1) { 'light' } else { 'dark' }
+            $menu.Show(200, 200)
+            1..20 | % { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 30 }
+            $b = $menu.Bounds; $b.Inflate(12, 12)
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots/menu-$name.png"); $menu.Close()
+            $theme = $asm.GetType('VNIKey.Theme').GetMethod('Current').Invoke($null, @())
+            $about = [Activator]::CreateInstance($asm.GetType('VNIKey.AboutForm'), @($theme))
+            $about.Show()
+            1..20 | % { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 30 }
+            $b = $about.Bounds; $b.Inflate(12, 12)
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots/about-$name.png"); $about.Close()
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
