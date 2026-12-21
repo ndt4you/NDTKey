@@ -1,6 +1,6 @@
 # VNIKey
 
-Bộ gõ tiếng Việt đơn giản cho Windows:
+Bộ gõ tiếng Việt đơn giản "mỏng nhẹ" nhất thế giới dành cho Windows:
 
 - **Duy nhất kiểu gõ VNI** (gõ chữ, bỏ dấu bằng số)
 - **Duy nhất bảng mã Unicode** (dựng sẵn)
