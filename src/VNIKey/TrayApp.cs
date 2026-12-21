@@ -12,7 +12,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly Icon _iconV = Theme.MakeIcon("V", Theme.Red);
     private readonly Icon _iconE = Theme.MakeIcon("E", Color.FromArgb(0x6A, 0x6A, 0x6A));
     private readonly ContextMenuStrip _menu;
-    private readonly ToolStripLabel _header;
+    private readonly ToolStripMenuItem _header;
     private AboutForm? _about;
 
     public TrayApp()
@@ -22,7 +22,11 @@ internal sealed class TrayApp : ApplicationContext
             ShortcutKeyDisplayString = "Ctrl+Shift+Space",
         };
         _startupItem = new ToolStripMenuItem("Khởi động cùng Windows", null, (_, _) => ToggleStartup());
-        _header = new ToolStripLabel { Font = Theme.UiFont(8.5f, FontStyle.Bold), Margin = new Padding(8, 6, 8, 2) };
+        _header = new ToolStripMenuItem
+        {
+            Font = Theme.UiFont(8.5f, FontStyle.Bold),
+            Tag = ModernMenuRenderer.HeaderTag, // chỉ hiển thị, không bấm được
+        };
 
         _menu = new ContextMenuStrip
         {
@@ -39,7 +43,7 @@ internal sealed class TrayApp : ApplicationContext
         _menu.Items.Add(new ToolStripMenuItem("Giới thiệu", null, (_, _) => ShowAbout()));
         _menu.Items.Add(new ToolStripMenuItem("Thoát", null, (_, _) => ExitThread()));
         foreach (ToolStripItem item in _menu.Items)
-            if (item is ToolStripMenuItem) item.Padding = new Padding(0, 4, 8, 4);
+            if (item is ToolStripMenuItem && item != _header) item.Padding = new Padding(0, 4, 8, 4);
         _menu.Opening += (_, _) =>
         {
             var theme = Theme.Current(); // theo chế độ sáng/tối hiện tại
@@ -47,6 +51,10 @@ internal sealed class TrayApp : ApplicationContext
             _header.ForeColor = _hook.Enabled ? theme.Accent : theme.Muted;
             _header.Text = _hook.Enabled ? "VNIKey  ·  Tiếng Việt" : "VNIKey  ·  English";
             _startupItem.Checked = StartupTask.IsEnabled();
+        };
+        _menu.Closing += (_, e) =>
+        {
+            if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked && _header.Selected) e.Cancel = true;
         };
         _menu.HandleCreated += (_, _) => Theme.RoundCorners(_menu.Handle, small: true);
 

@@ -95,6 +95,7 @@ internal sealed class Theme
 /// <summary>Vẽ menu chuột phải kiểu phẳng, gọn.</summary>
 internal sealed class ModernMenuRenderer : ToolStripRenderer
 {
+    public const string HeaderTag = "header";
     private readonly Theme _t;
     public ModernMenuRenderer(Theme t) => _t = t;
 
@@ -115,7 +116,7 @@ internal sealed class ModernMenuRenderer : ToolStripRenderer
 
     protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
     {
-        if (!e.Item.Selected || !e.Item.Enabled) return;
+        if (!e.Item.Selected || !e.Item.Enabled || Equals(e.Item.Tag, HeaderTag)) return;
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         var r = new RectangleF(4, 1, e.Item.Width - 8, e.Item.Height - 2);
@@ -127,7 +128,8 @@ internal sealed class ModernMenuRenderer : ToolStripRenderer
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
         bool shortcut = e.Item is ToolStripMenuItem mi && e.Text == mi.ShortcutKeyDisplayString;
-        e.TextColor = !e.Item.Enabled || shortcut ? _t.Muted : _t.Fore;
+        if (!Equals(e.Item.Tag, HeaderTag)) // tiêu đề giữ màu riêng
+            e.TextColor = !e.Item.Enabled || shortcut ? _t.Muted : _t.Fore;
         e.TextFormat |= TextFormatFlags.VerticalCenter;
         base.OnRenderItemText(e);
     }

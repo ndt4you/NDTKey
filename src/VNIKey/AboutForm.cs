@@ -24,7 +24,10 @@ internal sealed class AboutForm : Form
     public AboutForm(Theme theme)
     {
         _t = theme;
-        _version = Application.ProductVersion.Split('+')[0];
+        _version = (typeof(AboutForm).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "")
+            .Split('+')[0];
 
         Text = "Giới thiệu VNIKey";
         FormBorderStyle = FormBorderStyle.None;
