@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Drawing.Text;
 
-namespace NDTKey;
+namespace VNIKey;
 
 /// <summary>Ứng dụng chạy ở khay hệ thống: icon V/E, menu chuột phải.</summary>
 internal sealed class TrayApp : ApplicationContext
@@ -33,6 +33,8 @@ internal sealed class TrayApp : ApplicationContext
         _tray = new NotifyIcon { ContextMenuStrip = menu, Visible = true };
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Toggle(); };
 
+        try { StartupTask.MigrateFromOldName(); } catch { /* không chặn việc khởi động */ }
+
         _hook.Enabled = Settings.VietnameseEnabled;
         _hook.ToggleRequested += Toggle;
         _hook.Install();
@@ -51,7 +53,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         bool on = _hook.Enabled;
         _tray.Icon = on ? _iconV : _iconE;
-        _tray.Text = on ? "NDTKey - Tiếng Việt (VNI)" : "NDTKey - English";
+        _tray.Text = on ? "VNIKey - Tiếng Việt (VNI)" : "VNIKey - English";
         _toggleItem.Checked = on;
     }
 
@@ -65,18 +67,18 @@ internal sealed class TrayApp : ApplicationContext
             ok = StartupTask.Enable(out error);
 
         if (!ok)
-            MessageBox.Show("Không thay đổi được cài đặt khởi động:\n" + error, "NDTKey",
+            MessageBox.Show("Không thay đổi được cài đặt khởi động:\n" + error, "VNIKey",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private static void ShowAbout() =>
         MessageBox.Show(
-            "NDTKey " + Application.ProductVersion.Split('+')[0] + "\nBộ gõ tiếng Việt kiểu VNI, bảng mã Unicode.\n\n" +
+            "VNIKey " + Application.ProductVersion.Split('+')[0] + "\nBộ gõ tiếng Việt kiểu VNI, bảng mã Unicode.\n\n" +
             "1 sắc   2 huyền   3 hỏi   4 ngã   5 nặng\n" +
             "6 mũ (â ê ô)   7 móc (ơ ư)   8 trăng (ă)   9 đ   0 xóa dấu\n\n" +
             "Ctrl+Shift+Space hoặc nhấp chuột trái vào icon để bật/tắt.\n\n" +
             "Developed by @ndt4you",
-            "NDTKey", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            "VNIKey", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
     private static Icon MakeIcon(string text, Color background)
     {

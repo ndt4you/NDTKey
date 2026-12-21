@@ -1,7 +1,7 @@
-using NDTKey.Core;
+using VNIKey.Core;
 using Xunit;
 
-namespace NDTKey.Tests;
+namespace VNIKey.Tests;
 
 public class VniEngineTests
 {

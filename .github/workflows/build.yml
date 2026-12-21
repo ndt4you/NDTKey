@@ -20,38 +20,38 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Test
-        run: dotnet test tests/NDTKey.Tests -c Release
+        run: dotnet test tests/VNIKey.Tests -c Release
 
       - name: Publish (tự chạy, không cần cài .NET)
-        run: dotnet publish src/NDTKey -c Release -o publish/standalone
+        run: dotnet publish src/VNIKey -c Release -o publish/standalone
 
       - name: Publish (nhỏ gọn, cần .NET 8 Desktop Runtime)
-        run: dotnet publish src/NDTKey -c Release -o publish/small -p:SelfContained=false -p:EnableCompressionInSingleFile=false
+        run: dotnet publish src/VNIKey -c Release -o publish/small -p:SelfContained=false -p:EnableCompressionInSingleFile=false
 
       - name: Gom file
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item publish/standalone/NDTKey.exe dist/NDTKey.exe
-          Copy-Item publish/small/NDTKey.exe dist/NDTKey-net8.exe
+          Copy-Item publish/standalone/VNIKey.exe dist/VNIKey.exe
+          Copy-Item publish/small/VNIKey.exe dist/VNIKey-net8.exe
           Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NDTKey
+          name: VNIKey
           path: dist/*.exe
 
-      - name: Tạo/cập nhật Release theo phiên bản trong NDTKey.csproj
+      - name: Tạo/cập nhật Release theo phiên bản trong VNIKey.csproj
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          [xml]$proj = Get-Content src/NDTKey/NDTKey.csproj
+          [xml]$proj = Get-Content src/VNIKey/VNIKey.csproj
           $tag = "v" + ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag dist/NDTKey.exe dist/NDTKey-net8.exe --clobber
+            gh release upload $tag dist/VNIKey.exe dist/VNIKey-net8.exe --clobber
           } else {
-            gh release create $tag dist/NDTKey.exe dist/NDTKey-net8.exe --target "${{ github.sha }}" --title "NDTKey $tag" --generate-notes
+            gh release create $tag dist/VNIKey.exe dist/VNIKey-net8.exe --target "${{ github.sha }}" --title "VNIKey $tag" --generate-notes
           }

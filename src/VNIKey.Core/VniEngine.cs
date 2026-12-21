@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace NDTKey.Core;
+namespace VNIKey.Core;
 
 /// <summary>
 /// Kết quả xử lý một phím: nếu <see cref="Handled"/> là true thì chặn phím gốc,

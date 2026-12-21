@@ -1,17 +1,18 @@
 using Microsoft.Win32;
 
-namespace NDTKey;
+namespace VNIKey;
 
-/// <summary>Lưu trạng thái bật/tắt tiếng Việt vào HKCU\Software\NDTKey.</summary>
+/// <summary>Lưu trạng thái bật/tắt tiếng Việt vào HKCU\Software\VNIKey.</summary>
 internal static class Settings
 {
-    private const string KeyPath = @"Software\NDTKey";
+    private const string KeyPath = @"Software\VNIKey";
 
     public static bool VietnameseEnabled
     {
         get
         {
-            using var key = Registry.CurrentUser.OpenSubKey(KeyPath);
+            using var key = Registry.CurrentUser.OpenSubKey(KeyPath)
+                ?? Registry.CurrentUser.OpenSubKey(@"Software\NDTKey"); // cài đặt từ tên cũ
             return key?.GetValue("Enabled") is not int v || v != 0;
         }
         set

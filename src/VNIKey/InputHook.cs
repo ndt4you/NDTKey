@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using NDTKey.Core;
-using static NDTKey.NativeMethods;
+using VNIKey.Core;
+using static VNIKey.NativeMethods;
 
-namespace NDTKey;
+namespace VNIKey;
 
 /// <summary>
 /// Bắt phím toàn hệ thống bằng WH_KEYBOARD_LL, chuyển cho <see cref="VniEngine"/>

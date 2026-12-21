@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace NDTKey;
+namespace VNIKey;
 
 internal static class NativeMethods
 {
