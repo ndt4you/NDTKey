@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>VNIKey</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>VNIKey</Product>
     <Description>Bộ gõ tiếng Việt VNI - Unicode</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
