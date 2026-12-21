@@ -2,6 +2,8 @@ name: UI preview
 on:
   push:
     branches: [ui-preview]
+permissions:
+  contents: write
 jobs:
   shot:
     runs-on: windows-latest
@@ -38,6 +40,7 @@ jobs:
             $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
             $bmp.Save("shots/about-$name.png"); $about.Close()
           }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: shots }
+      - shell: pwsh
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout -b ui-shots; git add -f shots; git commit -m shots; git push -f origin ui-shots
