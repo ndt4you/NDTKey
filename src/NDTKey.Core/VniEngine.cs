@@ -90,6 +90,12 @@ public sealed class VniEngine
 
         if (char.IsAsciiLetter(c))
         {
+            // Chữ cái gõ ngay sau chữ số (ví dụ "10d9" -> "10đ", "5kg"): bắt đầu từ mới tại chữ cái này
+            if (_letters.Count > 0 && _letters[^1].Raw)
+            {
+                before = "";
+                Reset();
+            }
             _letters.Add(new Letter { Base = char.ToLowerInvariant(c), Upper = char.IsUpper(c) });
         }
         else if (char.IsAsciiDigit(c))

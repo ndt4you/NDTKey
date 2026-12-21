@@ -130,6 +130,20 @@ public class VniEngineTests
     public void KhongBienDoi(string keys, string expected) => Assert.Equal(expected, Type(keys));
 
     [Theory]
+    // Bỏ dấu ngay sau số / đơn vị tính
+    [InlineData("10d9", "10đ")]
+    [InlineData("100d9", "100đ")]
+    [InlineData("10D9", "10Đ")]
+    [InlineData("10do6ng2", "10dồng")]
+    [InlineData("10d9o6ng2", "10đồng")]
+    [InlineData("5ca1i", "5cái")]
+    [InlineData("2nguoi72", "2người")]
+    [InlineData("a11b9", "a1b9")]
+    [InlineData("10m2", "10m2")]
+    [InlineData("5kg", "5kg")]
+    public void SauChuSo(string keys, string expected) => Assert.Equal(expected, Type(keys));
+
+    [Theory]
     [InlineData("tie6ng1\b\b", "tiế")]
     [InlineData("hoa2\bo", "hòo")]
     [InlineData("a1\ba2", "à")]

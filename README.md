@@ -35,6 +35,7 @@ Vào mục **Releases** của repo và tải một trong hai file:
 
 - Có thể gõ số ngay sau nguyên âm hoặc ở cuối từ: `tie6ng1` và `tieng61` đều ra **tiếng**.
 - Gõ lại cùng một số để bỏ dấu và giữ chữ số: `a11` → **a1**.
+- Gõ dấu được ngay sau chữ số: `10d9` → **10đ**, `5ca1i` → **5cái**.
 - Từ không phải tiếng Việt (có f, j, w, z hoặc sai cấu trúc âm tiết) sẽ không bị biến đổi: `win10`, `mp3`.
 
 ## Sử dụng
